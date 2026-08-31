@@ -14,6 +14,19 @@ export default function Home() {
   const [logs, setLogs] = useState<{ ts: number; source: string; payload: any }[]>([]);
   const [planStatus, setPlanStatus] = useState<"DRAFT" | "PENDING_APPROVAL" | "APPROVED">("DRAFT");
   const [humanSummary, setHumanSummary] = useState("");
+  const ws = useRef<WebSocket | null>(null);
+
+  useEffect(() => {
+    // Connect to WebSocket on mount
+    ws.current = new WebSocket("ws://localhost:8000/ws/console");
+    ws.current.onmessage = (event) => {
+      const data = JSON.parse(event.data);
+      setLogs((prev) => [...prev, data]);
+    };
+    return () => {
+      ws.current?.close();
+    };
+  }, []);
   
   const handleSend = async () => {
     if (!input.trim()) return;

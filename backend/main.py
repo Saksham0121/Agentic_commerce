@@ -32,7 +32,9 @@ app.add_middleware(
 async def health_check():
     return {"status": "ok"}
 
-from backend.api import chat, plans
+from backend.api import chat, plans, webhooks, console
 
 app.include_router(chat.router, prefix="/api")
 app.include_router(plans.router, prefix="/api")
+app.include_router(webhooks.router, prefix="/api")
+app.include_router(console.router)
